@@ -1,0 +1,40 @@
+# Publish the pre-built NITIKA.EXE static export to GitHub Pages.
+# Uploads the repository's static files verbatim (no Jekyll), so Next.js
+# /_next assets are served intact. Preserves resume PDF, Google verification,
+# robots.txt and sitemap.xml (they sit alongside the export at the repo root).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Minimal permissions required by the official Pages deploy actions.
+permissions:
+  contents: read      # actions/checkout
+  pages: write        # actions/deploy-pages
+  id-token: write     # actions/deploy-pages (OIDC)
+
+# One Pages deployment at a time; don't cancel an in-flight publish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
